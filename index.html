@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地下鉄乗換駅クイズ</title>
+<meta name="claude:search" content="東京メトロと都営地下鉄の乗換駅を覚えるクイズゲーム。駅ナンバリングの路線記号（G05・M13 など）を見て、乗換駅の駅名を入力して答える。駅名標のような白いサインに路線カラーの記号が並び、乗換駅一覧で復習もできる。地下鉄の駅名当てクイズ、暗記ドリル。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand"><span class="logo" id="logo" aria-hidden="true"></span>乗換駅クイズ</p>
+  <nav class="tabs" aria-label="画面">
+    <a href="#quiz" id="t-quiz">クイズ</a>
+    <a href="#list" id="t-list">一覧</a>
+    <a href="#setup" id="t-setup">設定</a>
+  </nav>
+</header>
+<div class="linebar" id="lineBar" aria-hidden="true"></div>
+
+<main class="view" id="v-quiz">
+  <div class="game">
+    <section class="wall" aria-label="問題">
+      <div class="play" id="play">
+        <div class="hud">
+          <span id="prog">1 / 20</span>
+          <span class="meter" aria-hidden="true"><i id="meter"></i></span>
+          <span class="score"><b class="o">○</b> <span id="okN">0</span>　<b class="x">×</b> <span id="ngN">0</span></span>
+        </div>
+        <div class="sign" id="sign">
+          <div class="badges" id="badges"></div>
+          <div class="nm" id="nm"></div>
+          <div class="stripe" id="stripe"></div>
+        </div>
+        <div class="fb" id="fb" aria-live="polite"></div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="sign res">
+          <p class="rl">結果</p>
+          <p class="rscore"><b id="rOk">0</b><span> / <span id="rN">0</span></span></p>
+          <p class="rmeta">正答率 <b id="rRate">0%</b>　時間 <b id="rTime">0:00</b></p>
+          <div class="dots" id="rDots"></div>
+          <div class="stripe" id="rStripe"></div>
+        </div>
+        <div class="ractions">
+          <button type="button" class="btn light" id="retryMiss">まちがえた駅をもう一度</button>
+          <button type="button" class="btn light ghost" id="again">もう一度</button>
+          <a class="btn light ghost" href="#setup">設定を変える</a>
+        </div>
+      </div>
+
+      <div class="sign empty" id="empty" hidden>
+        <p>この設定では出題できる乗換駅がありません。</p>
+        <a class="btn" href="#setup">設定を変える</a>
+      </div>
+    </section>
+
+    <section class="missed" id="missed" hidden>
+      <h2>まちがえた駅</h2>
+      <div class="cards" id="missCards"></div>
+    </section>
+
+    <form class="dock" id="dock" autocomplete="off">
+      <div class="row">
+        <label class="sr" for="ans">駅名</label>
+        <input id="ans" name="ans" type="text" lang="ja" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="駅名を入力">
+        <button type="button" class="btn" id="go">回答</button>
+      </div>
+      <div class="row sub">
+        <button type="button" class="btn ghost" id="pass">わからない</button>
+        <span class="mode" id="modeLabel"></span>
+        <button type="button" class="btn ghost" id="quit">終了</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="hist" aria-label="この回の記録">
+    <h2>この回の記録</h2>
+    <ol id="histList"></ol>
+  </aside>
+</main>
+
+<main class="view" id="v-list" hidden>
+  <div class="page">
+    <h1>乗換駅一覧</h1>
+    <p class="lead">東京メトロと都営地下鉄の乗換駅 <b id="allN">60</b> か所。路線を選ぶと、その路線の駅順に並びます。「駅名をかくす」をオンにすると、カードをタップして答え合わせできます。</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="駅名・よみで探す" aria-label="駅名・よみで探す" autocomplete="off">
+      <label class="tg"><input type="checkbox" id="hideNames"><span>駅名をかくす</span></label>
+    </div>
+    <div class="chips" id="lineChips" aria-label="路線でしぼりこむ"></div>
+    <p class="count" id="listCount"></p>
+    <div class="cards" id="cards"></div>
+    <p class="foot">非公式の学習用ゲームです。乗換駅は、各社が乗換駅としている駅（駅名が異なる乗換駅を含む）を、2026年12月時点の情報で収録しています。</p>
+  </div>
+</main>
+
+<main class="view" id="v-setup" hidden>
+  <div class="page narrow">
+    <h1>設定</h1>
+
+    <section class="opt">
+      <h2>答え方</h2>
+      <div class="seg">
+        <label><input type="radio" name="mode" id="m-any" value="any"><span><b>どれか1駅</b><small>駅名が異なる乗換駅は、どれか1つ答えれば正解</small></span></label>
+        <label><input type="radio" name="mode" id="m-all" value="all"><span><b>すべての駅名</b><small>新御茶ノ水・淡路町・小川町のように全部を答える</small></span></label>
+      </div>
+    </section>
+
+    <section class="opt">
+      <h2>路線記号の表示</h2>
+      <div class="seg">
+        <label><input type="radio" name="disp" id="d-num" value="num"><span><b>記号＋駅番号</b><small>G05 のように番号も出すので、答えが1つに決まる</small></span></label>
+        <label><input type="radio" name="disp" id="d-sym" value="sym"><span><b>記号だけ</b><small>同じ記号の組み合わせの駅が複数あるときは、どれでも正解</small></span></label>
+      </div>
+    </section>
+
+    <section class="opt">
+      <h2>問題数</h2>
+      <div class="seg three">
+        <label><input type="radio" name="count" id="c-10" value="10"><span><b>10問</b></span></label>
+        <label><input type="radio" name="count" id="c-20" value="20"><span><b>20問</b></span></label>
+        <label><input type="radio" name="count" id="c-0" value="0"><span><b>全部</b></span></label>
+      </div>
+    </section>
+
+    <section class="opt">
+      <h2>出題する路線</h2>
+      <p class="hint">選んだ路線が通る乗換駅から出題します。</p>
+      <div class="quick">
+        <button type="button" class="chip" id="selAll">すべて</button>
+        <button type="button" class="chip" id="selMetro">東京メトロ</button>
+        <button type="button" class="chip" id="selToei">都営</button>
+      </div>
+      <div class="lc" id="lineChecks"></div>
+    </section>
+
+    <section class="opt">
+      <h2>そのほか</h2>
+      <label class="tg"><input type="checkbox" id="o-shared"><span>2路線の共用駅も出題する<small>有楽町線と副都心線（和光市〜要町）、南北線と三田線（目黒〜白金高輪）</small></span></label>
+      <label class="tg"><input type="checkbox" id="o-kana"><span>ひらがな（よみ）の答えも正解にする</span></label>
+      <label class="tg"><input type="checkbox" id="o-weak"><span>前回まちがえた駅だけ出題する<small id="weakN"></small></span></label>
+      <p><button type="button" class="btn ghost" id="resetStats">学習記録を消す</button></p>
+    </section>
+
+    <div class="startbar">
+      <p id="poolInfo"></p>
+      <button type="button" class="btn big" id="start">この設定ではじめる</button>
+    </div>
+    <p class="foot">非公式の学習用ゲームです。乗換駅は、各社が乗換駅としている駅（駅名が異なる乗換駅を含む）を、2026年12月時点の情報で収録しています。</p>
+  </div>
+</main>
+
+<script src="data.js"></script>
+<script src="quiz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
