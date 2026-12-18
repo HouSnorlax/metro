@@ -59,7 +59,8 @@ button,input{font:inherit;color:inherit}
 .badges .bd:nth-child(3){animation-delay:.1s}
 .badges .bd:nth-child(4){animation-delay:.15s}
 .badges .bd:nth-child(5){animation-delay:.2s}
-.bd{width:var(--s,40px);height:var(--s,40px);flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:calc(var(--s,40px)*.11) solid var(--c);box-shadow:0 0 0 1px #00000017;color:#17181a;font:800 calc(var(--s,40px)*.36)/.95 var(--en)}
+/* 駅番号のタイル：白い角丸の札の下に路線カラーの帯（各社の路線記号・駅ナンバリングとは別のデザイン） */
+.bd{width:var(--s,40px);height:var(--s,40px);flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:calc(var(--s,40px)*.16);background:#fff;border:1px solid #00000024;border-bottom:calc(var(--s,40px)*.17) solid var(--c);color:#17181a;font:800 calc(var(--s,40px)*.36)/.95 var(--en)}
 .bd i{font-style:normal;font-size:.9em}
 .bd.sym b{font-size:1.4em}
 .nm{min-height:clamp(136px,25vw,184px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 16px 22px}
