@@ -21,6 +21,8 @@
   let badgeKey = '';
   let quitAt = 0;
   let resetAt = 0;
+  let histN = -1;
+  let view = '';
 
   function fix(s) {
     const o = Object.assign({}, DEF, s && typeof s === 'object' ? s : {});
@@ -148,8 +150,13 @@
     else s.round = Q.newRound(s.order[s.idx], s.cfg.disp === 'sym');
     save();
     renderQuiz();
-    if (s.t1) window.scrollTo(0, 0);
+    if (s.t1) toTop();
     else $('ans').focus();
+  }
+  // 画面の先頭へ（広い画面ではゲーム部分が独自にスクロールする）
+  function toTop() {
+    window.scrollTo(0, 0);
+    $('game').scrollTop = 0;
   }
   function quit() {
     const s = session;
@@ -267,6 +274,7 @@
       const g = Q.GMAP[x.show || x.id];
       return `<li class="${x.ok ? 'o' : 'x'}"><span class="mk" aria-label="${x.ok ? '正解' : '不正解'}">${x.ok ? '○' : '×'}</span><span class="hb"><span class="mini">${badgesOf(g, false)}</span><span class="hn">${esc(namesOf(g))}</span></span></li>`;
     }).join('') || '<li class="none">答えた問題がここに並びます。</li>';
+    if (items.length !== histN) { histN = items.length; $('hist').scrollTop = 0; } // 最新の記録を見せる
   }
   function renderResult() {
     const s = session;
@@ -338,6 +346,8 @@
   function route() {
     let v = location.hash.slice(1);
     if (!VIEWS.includes(v)) v = 'quiz';
+    if (view && v !== view) window.scrollTo(0, 0);
+    view = v;
     VIEWS.forEach((x) => {
       $(`v-${x}`).hidden = x !== v;
       if (x === v) $(`t-${x}`).setAttribute('aria-current', 'page');
@@ -375,9 +385,9 @@
     $('quit').addEventListener('click', quit);
     $('retryMiss').addEventListener('click', () => {
       const ids = session ? session.results.filter((x) => !x.ok).map((x) => x.id) : [];
-      if (ids.length && newSession(ids)) { renderQuiz(); ans.focus(); }
+      if (ids.length && newSession(ids)) { renderQuiz(); toTop(); ans.focus(); }
     });
-    $('again').addEventListener('click', () => { newSession(); renderQuiz(); ans.focus(); });
+    $('again').addEventListener('click', () => { newSession(); renderQuiz(); toTop(); ans.focus(); });
 
     $('q').addEventListener('input', renderList);
     $('hideNames').addEventListener('change', renderList);
